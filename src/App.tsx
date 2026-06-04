@@ -46,7 +46,7 @@ function App() {
   // effect runs each time debouce value is updated and triggers the async function
   useEffect(() => {
     // To make sure UI shows the latest result, old request's response will not be set.
-    // When using a real API with Fetch or any other library, we can make use of AbortConroller.
+    // When using a real API with Fetch or any other library, we can make use of AbortController.
     let skip = false;
     if (isValid) {
       checkExistenceFun(debouncedVal)

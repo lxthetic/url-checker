@@ -17,19 +17,22 @@ function isValidUrlFun(str: string) {
 // A function to validate the URL's existence and checking if the link is a file/folder
 const checkExistenceFun = (url: string): Promise<TExistence> => {
   return new Promise((resolve, reject) => {
-    const exists = Math.round(Math.random());
-    if (exists) {
-      try {
-        const path = new URL(url).pathname;
-        const pathnameArr = path.split('/');
-        const last = pathnameArr[pathnameArr.length - 1];
-        resolve({ exists: true, isFile: last.includes('.') });
-      } catch (err) {
-        reject(err);
+    // Added and setTimout to mock a delay in the server.
+    setTimeout(() => {
+      const exists = Math.round(Math.random());
+      if (exists) {
+        try {
+          const path = new URL(url).pathname;
+          const pathnameArr = path.split('/');
+          const last = pathnameArr[pathnameArr.length - 1];
+          resolve({ exists: true, isFile: last.includes('.') });
+        } catch (err) {
+          reject(err);
+        }
+      } else {
+        resolve({ exists: false });
       }
-    } else {
-      resolve({ exists: false });
-    }
+    }, 2000);
   });
 };
 
@@ -42,16 +45,25 @@ function App() {
 
   // effect runs each time debouce value is updated and triggers the async function
   useEffect(() => {
+    // To make sure UI shows the latest result, old request's response will not be set.
+    // When using a real API with Fetch or any other library, we can make use of AbortConroller.
+    let skip = false;
     if (isValid) {
       checkExistenceFun(debouncedVal)
         .then(resp => {
-          setExistence(resp);
+          if (!skip) setExistence(resp);
         })
         .catch(err => console.log(err))
         .finally(() => {
           setLoading(false);
         });
     }
+
+    // This cleanup triggers every time dependency array's data is changed.
+    // So previous data will not be set.
+    return () => {
+      skip = true;
+    };
   }, [debouncedVal, isValid]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
